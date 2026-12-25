@@ -22,3 +22,4 @@ Median of 4 rounds of 6 s with 64 connections, with 0 other routes in each app. 
 
 Versions: python 3.12.3, pydetta 0.1.0, starlette 1.11.2, litestar 2.25.0, fastapi 0.168.4, uvicorn 0.58.0, pydantic 2.14.4.
 Machine: 2 CPU cores, x86_64. The server used one core and 512 MB.
+Measured on a slightly earlier version than the main results, before the database code was reorganized.

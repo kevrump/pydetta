@@ -121,6 +121,37 @@ async def move(self, source: int, target: int, amount: int):
 
 `DatabaseModule` takes a `sqlite:///file.db` or `postgresql://user:password@host/name` URL. Install the driver you need with `pydetta[sqlite]`, `pydetta[postgres]` or `pydetta[all]`.
 
+### Supabase
+
+Supabase is Postgres, so copy a connection string from its **Connect** dialog:
+
+```python
+DatabaseModule("postgresql://postgres.PROJECT:PASSWORD@HOST.pooler.supabase.com:6543/postgres")
+```
+
+Pydetta then requires SSL, and turns off prepared statements on port 6543, where Supabase's transaction pooler doesn't support them. For PgBouncer elsewhere, add `?pgbouncer=true` to the URL. This covers the database only, not Supabase's auth, storage or realtime.
+
+### Add your own database
+
+Extend `PooledExecutor` and say how to open a pool, use a connection and run a statement. Transactions, parameters, generated keys and health checks are already taken care of:
+
+```python
+class MyExecutor(PooledExecutor):
+    def __init__(self, url: str):
+        super().__init__()
+        self.url = url
+
+    async def open_pool(self): ...
+    async def close_pool(self, pool): ...
+    async def acquire(self, pool): ...
+    async def release(self, pool, conn): ...
+    async def run(self, conn, sql, values): ...  # Returns the rows as dicts
+
+register_database("mydb", MyExecutor)  # Now DatabaseModule("mydb://...") works
+```
+
+[`examples/duckdb_database.py`](examples/duckdb_database.py) is a complete one in about 50 lines. To test yours, call `await check_executor(MyExecutor(url))` from `pydetta.testing`, which tries out queries, batches, concurrent transactions and cancellation.
+
 ## Dependency injection
 
 Classes are built from their constructor's type hints. Use a module when something needs more than that:
@@ -181,16 +212,16 @@ Requests per second, higher is better:
 
 | | pydetta | Starlette | Litestar | FastAPI |
 |---|---:|---:|---:|---:|
-| Small JSON response | **19,821** | 13,770 | 13,548 | 8,496 |
-| Path and query parameters | **17,226** | 12,473 | 11,540 | 7,215 |
-| Validated JSON body | **14,815** | 11,521 | 9,890 | 7,268 |
-| One row from Postgres | **6,812** | 6,297 | 5,389 | 4,022 |
+| Small JSON response | **19,432** | 13,796 | 13,682 | 8,452 |
+| Path and query parameters | **17,526** | 12,421 | 11,595 | 7,175 |
+| Validated JSON body | **14,974** | 11,573 | 9,781 | 7,283 |
+| One row from Postgres | **6,420** | 6,153 | 5,453 | 4,470 |
 
 Each framework ran in the same Docker image with one CPU core, 512 MB of memory and one uvicorn worker. Postgres and the load generator (`wrk`, 64 connections) ran in separate containers on the other core. The numbers are the median of four rounds on a 2-core cloud machine.
 
 Keep in mind when you read them:
 
-- Each app has 50 other routes, which slows down Starlette and FastAPI because they check routes one by one. [Without them](benchmarks/results-no-other-routes.md), pydetta's lead over Starlette is 8 to 22%, and 2% with Postgres.
+- Each app has 50 other routes, which slows down Starlette and FastAPI because they check routes one by one. [Without them](benchmarks/results-no-other-routes.md), pydetta's lead over Starlette shrinks to 8 to 22%, and the two are about equal with Postgres.
 - Real apps spend most of their time in the database and their own code, so the difference will be smaller.
 - The other frameworks do more. FastAPI and Litestar also generate OpenAPI docs, for example.
 - They were run by pydetta's authors. Run them yourself with Docker and Python: `python benchmarks/run.py`
@@ -203,7 +234,7 @@ See the [latency and versions](benchmarks/results.md) and the [apps that were me
 - Request scope and named bindings in the dependency injection
 - WebSockets, file uploads and streaming responses
 - Migrations, authentication and metrics
-- Databases other than SQLite and Postgres
+- Ready-made support for more databases, such as MySQL
 
 ## Development
 

@@ -32,6 +32,7 @@ Repository = "https://github.com/kevrump/pydetta"
 dev = [
     "aiosqlite>=0.22.1",
     "asyncpg>=0.31.0",
+    "duckdb>=1.4.0",
     "httpx>=0.28.1",
     "psycopg[binary]>=3.3.2",
     "pytest>=9.0.2",

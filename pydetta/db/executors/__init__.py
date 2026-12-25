@@ -1,12 +1,13 @@
 from typing import TYPE_CHECKING
 
 from .base import DBExecutor
+from .pooled import PooledExecutor
 
 if TYPE_CHECKING:
     from .postgres import PostgresExecutor
     from .sqlite import SQLiteExecutor
 
-__all__ = ["DBExecutor", "PostgresExecutor", "SQLiteExecutor"]
+__all__ = ["DBExecutor", "PooledExecutor", "PostgresExecutor", "SQLiteExecutor"]
 
 
 def __getattr__(name: str):

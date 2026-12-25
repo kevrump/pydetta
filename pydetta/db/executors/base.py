@@ -32,6 +32,11 @@ def replace_placeholders(sql: str, replacement: Callable[[str], str]) -> str:
     return _SQL_TOKEN.sub(lambda m: replacement(m["name"]) if m["name"] else m[0], sql)
 
 
+def returns_rows(sql: str) -> bool:
+    """Whether a statement already has a RETURNING clause."""
+    return re.search(r"\breturning\b", sql, re.IGNORECASE) is not None
+
+
 class DBExecutor(Managed, ABC):
     """
     Abstract base class for all database executors.
