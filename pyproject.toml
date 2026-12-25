@@ -1,0 +1,44 @@
+[project]
+name = "pydetta"
+version = "0.1.0"
+description = "Guice-style dependency injection, JDBI-style SQL and a fast web layer in one small framework"
+readme = "README.md"
+requires-python = ">=3.11"
+keywords = ["framework", "asgi", "dependency-injection", "sql", "async", "postgres", "sqlite", "pydantic"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+]
+
+# Minimal core dependencies
+dependencies = [
+    "pydantic>=2.0.0",
+    "loguru>=0.7.0"
+]
+
+[project.optional-dependencies]
+sqlite = ["aiosqlite>=0.22.1"]
+postgres = ["asyncpg>=0.31.0"]
+all = ["pydetta[sqlite,postgres]"]
+
+[project.urls]
+Repository = "https://github.com/kevrump/pydetta"
+
+[dependency-groups]
+dev = [
+    "aiosqlite>=0.22.1",
+    "asyncpg>=0.31.0",
+    "httpx>=0.28.1",
+    "psycopg[binary]>=3.3.2",
+    "pytest>=9.0.2",
+    "pytest-asyncio>=1.3.0",
+    "pytest-cov>=7.0.0",
+    "pytest-postgresql>=7.0.2",
+    "ruff>=0.14.10",
+    "uvicorn>=0.40.0",
+]
+
